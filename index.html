@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gifts Galore | Online Gift Shop</title>
+<style>
+:root{--rose:#b76e79;--ink:#342b2d;--cream:#fffaf7;--line:#eadfda;--muted:#806f70}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:var(--ink)}
+header{padding:22px 5%;background:#fff;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:2px;color:var(--rose);font-weight:bold}
+nav a{margin-left:18px;color:var(--ink);text-decoration:none;font-size:14px}
+.hero{padding:65px 6%;text-align:center;background:linear-gradient(135deg,#f7e8e5,#fff8f3)}
+.hero h1{font: bold clamp(34px,7vw,60px) Georgia,serif;margin:8px 0;color:#5a3d43}
+.hero p{color:var(--muted);font-size:17px}.btn{display:inline-block;border:0;border-radius:25px;padding:12px 22px;background:var(--rose);color:white;text-decoration:none;cursor:pointer}
+section{padding:38px 5%;max-width:1150px;margin:auto}h2{text-align:center;font:30px Georgia,serif}
+.categories,.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.cat,.product{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;text-align:center}
+.cat{font-size:16px}.product img{width:100%;height:155px;object-fit:cover;border-radius:10px;background:#f5eeeb}
+.product h3{font-size:16px;margin:12px 0 6px}.price{color:var(--rose);font-weight:bold}
+.product select,.product input,.field input,.field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:7px 0;background:#fff}
+.product button{margin-top:8px;width:100%}
+.cartline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.panel{background:white;padding:20px;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+.field{max-width:600px;margin:10px auto}.field label{display:block;font-size:14px;color:var(--muted)}
+footer{text-align:center;padding:30px;background:#f4e9e6;color:var(--muted);margin-top:30px}
+.small{font-size:12px;color:var(--muted)}.hidden{display:none}
+@media(max-width:600px){header{display:block;text-align:center}nav{margin-top:12px}nav a{margin:0 7px}}
+</style>
+</head>
+<body>
+<header><div class="brand">GIFTS GALORE</div><nav><a href="#shop">Shop</a><a href="#about">About</a><a href="#cart">Cart <span id="cartCount">0</span></a><a href="#admin">Admin demo</a></nav></header>
+<div class="hero"><p>MAKE EVERY MOMENT SPECIAL</p><h1>Thoughtful Gifts,<br>Beautiful Memories</h1><p>Personalised gifts and curated hampers, made with love.</p><a class="btn" href="#shop">Explore Gifts</a></div>
+<section><h2>Shop by Category</h2><div class="categories"><div class="cat">🎁 Gift Hampers</div><div class="cat">🖼️ Photo Frames</div><div class="cat">💌 Personalised Gifts</div><div class="cat">✨ Name Reveal Boards</div><div class="cat">📸 Photo Cutouts</div></div></section>
+<section id="shop"><h2>Featured Gifts</h2><p class="small" style="text-align:center">Demo products are examples. Add your actual products and prices in the Admin Demo panel.</p><div class="products" id="products"></div></section>
+<section id="cart"><h2>Your Cart</h2><div class="panel" id="cartItems">Your cart is empty.</div><div class="panel"><strong id="cartTotal">Total: ₹0</strong><div class="field"><label>Your name</label><input id="customerName" placeholder="Name"><label>Delivery address</label><textarea id="customerAddress" rows="3" placeholder="Full address"></textarea><label>Phone number</label><input id="customerPhone" placeholder="Phone number"></div><button class="btn" onclick="checkout()">Order via WhatsApp</button><p class="small">UPI payment can be arranged after order confirmation. Courier charges are added per selected product size.</p></div></section>
+<section id="about"><h2>About Gifts Galore</h2><p style="text-align:center;line-height:1.7">A little happiness, beautifully wrapped. Gifts Galore offers personalised gifts, photo products and hampers for your special moments. Based in Cherthala, Kerala. All-India delivery available; courier charges depend on product and size.</p></section>
+<section id="admin"><h2>Admin Panel – Demo</h2><div class="panel"><p><strong>Important:</strong> This is a browser-only demo panel. It is not password protected and changes are saved only on this device/browser. Do not use it for real customer data yet.</p><div class="field"><label>Product name</label><input id="pName" placeholder="e.g. Personalised Photo Frame"><label>Size / variant</label><input id="pSize" placeholder="e.g. 5 x 5 inch"><label>Selling price (₹)</label><input id="pPrice" type="number" min="0" placeholder="250"><label>Courier charge (₹)</label><input id="pCourier" type="number" min="0" placeholder="60"><label>Image (optional)</label><input id="pImage" type="file" accept="image/*"><button class="btn" onclick="addProduct()">Add product</button></div><div id="adminList"></div></div></section>
+<footer>© Gifts Galore · Cherthala, Alappuzha, Kerala<br><a href="https://instagram.com/giftsgalore__" target="_blank">Instagram @giftsgalore__</a></footer>
+<script>
+const WA='917025119426';
+let products=[
+{id:1,name:'Personalised Gift Hamper',size:'Standard',price:999,courier:100,img:''},
+{id:2,name:'Photo Frame',size:'5 x 5 inch',price:180,courier:60,img:''},
+{id:3,name:'Photo Cutouts',size:'6 x 4 inch',price:65,courier:80,img:''},
+{id:4,name:'Name Reveal Board',size:'2 x 2 ft',price:1600,courier:250,img:''}
+];
+let cart=[];
+function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function render(){
+ document.getElementById('products').innerHTML=products.map(p=>`<div class="product">${p.img?`<img src="${p.img}" alt="">`:`<div style="height:155px;border-radius:10px;background:#f5eeeb;display:grid;place-items:center;font-size:48px">🎁</div>`}<h3>${p.name}</h3><div class="small">${p.size}</div><p class="price">${money(p.price)}</p><p class="small">Courier: ${money(p.courier)}</p><button class="btn" onclick="addCart(${p.id})">Add to cart</button></div>`).join('');
+ document.getElementById('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0);
+ document.getElementById('cartItems').innerHTML=cart.length?cart.map(x=>`<div class="cartline"><span>${x.name} (${x.size}) × ${x.qty}<br><span class="small">Item ${money(x.price*x.qty)} + courier ${money(x.courier*x.qty)}</span></span><span><button onclick="qty(${x.id},-1)">−</button> <button onclick="qty(${x.id},1)">+</button></span></div>`).join(''):'Your cart is empty.';
+ let total=cart.reduce((a,x)=>a+(x.price+x.courier)*x.qty,0);
+ document.getElementById('cartTotal').textContent='Total including courier: '+money(total);
+ document.getElementById('adminList').innerHTML=products.map(p=>`<div class="cartline"><span>${p.name} · ${p.size}<br><span class="small">${money(p.price)} + courier ${money(p.courier)}</span></span><button onclick="removeProduct(${p.id})">Delete</button></div>`).join('');
+}
+function addCart(id){let p=products.find(x=>x.id===id),x=cart.find(x=>x.id===id);if(x)x.qty++;else cart.push({...p,qty:1});render()}
+function qty(id,n){let x=cart.find(x=>x.id===id);if(x){x.qty+=n;if(x.qty<=0)cart=cart.filter(y=>y.id!==id)}render()}
+function checkout(){
+ if(!cart.length){alert('Please add a product first.');return}
+ let name=document.getElementById('customerName').value.trim(),address=document.getElementById('customerAddress').value.trim(),phone=document.getElementById('customerPhone').value.trim();
+ if(!name||!address||!phone){alert('Please enter your name, address and phone number.');return}
+ let total=cart.reduce((a,x)=>a+(x.price+x.courier)*x.qty,0);
+ let lines=cart.map(x=>`${x.name} (${x.size}) x ${x.qty}: ${money(x.price*x.qty)} + courier ${money(x.courier*x.qty)}`).join('\n');
+ let msg=`Hello Gifts Galore! I would like to place an order.\nName: ${name}\nPhone: ${phone}\nAddress: ${address}\n\n${lines}\nTotal: ${money(total)}\nPlease confirm availability and UPI payment details.`;
+ window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+function addProduct(){
+ let name=document.getElementById('pName').value.trim(),size=document.getElementById('pSize').value.trim(),price=Number(document.getElementById('pPrice').value),courier=Number(document.getElementById('pCourier').value);
+ if(!name||!size||!Number.isFinite(price)||price<0||!Number.isFinite(courier)||courier<0){alert('Please enter product, size, price and courier charge.');return}
+ let file=document.getElementById('pImage').files[0];
+ const save=img=>{products.push({id:Date.now(),name,size,price,courier,img:img||''});render();['pName','pSize','pPrice','pCourier','pImage'].forEach(id=>document.getElementById(id).value='')};
+ if(file){let r=new FileReader();r.onload=()=>save(r.result);r.readAsDataURL(file)}else save('');
+}
+function removeProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(p=>p.id!==id);render()}
+render();
+</script>
+</body></html>
